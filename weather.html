@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Map App</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        #map {
+            height: 70vh;
+            width: 100%;
+            border: 2px solid #333;
+        }
+
+        #weather {
+            padding: 15px;
+            background: white;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .title {
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        #searchBox {
+            margin-top: 15px;
+        }
+
+        #searchInput {
+            padding: 8px;
+            width: 70%;
+            font-size: 16px;
+        }
+
+        #searchBtn {
+            padding: 8px 15px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #0078ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        #searchBtn:hover {
+            background: #005fcc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="weather">
+        <div class="title">Click on map OR search to get weather 🌤</div>
+
+        <p><b>Latitude:</b> <span id="lat"></span></p>
+        <p><b>Longitude:</b> <span id="lon"></span></p>
+        <p><b>Temperature:</b> <span id="temp"></span></p>
+        <p><b>Humidity:</b> <span id="humidity"></span></p>
+        <p><b>Wind Speed:</b> <span id="wind"></span></p>
+
+        <!-- Search Box -->
+        <div id="searchBox">
+            <input id="searchInput" type="text" placeholder="Search place...">
+            <button id="searchBtn" onclick="searchPlace()">Search</button>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+
+        // === INIT MAP ===
+        var map = L.map('map').setView([28.6139, 77.2090], 5);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        let marker;
+
+        // === WEATHER FETCH FUNCTION ===
+        async function getWeather(lat, lon) {
+
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=relative_humidity_2m`;
+
+            let data = await fetch(url);
+            let res = await data.json();
+
+            console.log(res);
+
+            document.getElementById("temp").innerText =
+                res.current_weather?.temperature ?? "N/A";
+
+            document.getElementById("wind").innerText =
+                res.current_weather?.windspeed ?? "N/A";
+
+            document.getElementById("humidity").innerText =
+                res.hourly?.relative_humidity_2m?.[0] ?? "N/A";
+        }
+
+
+
+        // === SEARCH FUNCTION ===
+        async function searchPlace() {
+            let place = document.getElementById("searchInput").value;
+            if (!place) return alert("Please enter a location!");
+
+            const geoURL = `https://nominatim.openstreetmap.org/search?format=json&q=${place}`;
+
+            let data = await fetch(geoURL);
+            let results = await data.json();
+
+            if (results.length === 0) {
+                alert("Place not found!");
+                return;
+            }
+
+            let lat = results[0].lat;
+            let lon = results[0].lon;
+
+            // Update UI
+            document.getElementById("lat").innerText = lat;
+            document.getElementById("lon").innerText = lon;
+
+            // Move map and add marker
+            map.setView([lat, lon], 10);
+
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lon]).addTo(map).bindPopup(place).openPopup();
+
+            getWeather(lat, lon);
+        }
+
+        // === MAP CLICK ===
+        map.on("click", function (e) {
+
+            let lat = e.latlng.lat.toFixed(4);
+            let lon = e.latlng.lng.toFixed(4);
+
+            document.getElementById("lat").innerText = lat;
+            document.getElementById("lon").innerText = lon;
+
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lon]).addTo(map);
+
+            getWeather(lat, lon);
+        });
+
+    </script>
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WEATHER API</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f6f7f9;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        #main {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            background: #4f5152;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        button:hover {
+            background: #29f384;
+        }
+
+        #output {
+            background: #eef1f5;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="main">
+        <h1>WEATHER API</h1>
+
+        <button id="loadWeather">Get current Weather</button>
+
+        <pre id="output">Click the button to load the temperature.</pre>
+    </div>
+
+    <script>
+        document.getElementById("loadWeather").addEventListener("click", getWeather);
+
+        async function getWeather() {
+            const output = document.getElementById("output");
+            output.textContent = "Loading weather...";
+
+            const url =
+                "https://api.open-meteo.com/v1/forecast?latitude=21.6948&longitude=72.9805&daily=sunrise,sunset&hourly=temperature_2m,rain&current=temperature_2m,is_day,rain,wind_speed_10m&timezone=auto";
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                const current = data.current;
+
+                output.textContent =
+                    `Current Weather:
+Time: ${current.time}
+Temperature: ${current.temperature_2m}°C
+Rain: ${current.rain} mm
+Wind Speed: ${current.wind_speed_10m} m/s`;
+            } catch (err) {
+                output.textContent = " Error loading weather data.";
+                console.error(err);
+            }
+        }
+    </script>
+
+</body>
+
+</html> -->
